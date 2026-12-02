@@ -17,7 +17,7 @@ export const navigation = [
     { id: "home", title: "Início", href: "/inicio", icon: "casa_azul.png" },
     { id: "chat", title: "Conversar", href: "/conversar", icon: "Estrela Azul Contornada.png" },
     { id: "history", title: "Histórico", href: "/historico", icon: "livro_aberto_azul.png" },
-    { id: "identity", title: "Identidade", href: "/identidade", icon: "icone_usuario_azul.png" },
+    { id: "identity", title: "Simular benefícios", href: "/identidade", icon: "icone_usuario_azul.png" },
     { id: "settings", title: "Configurações", href: "/configuracoes", icon: "engrenagem_azul.png" },
     { id: "help", title: "Central de ajuda", href: "/ajuda", icon: "icone_ajuda_azul.png" },
 ];
@@ -26,7 +26,7 @@ export const pageTitles = {
     home: "Bem-vindo ao Simplifica Social",
     chat: "Assistente IA",
     history: "Seu histórico",
-    identity: "Identidade",
+    identity: "Simulador de benefícios",
     settings: "Configurações",
     help: "Central de ajuda",
 };
@@ -69,32 +69,32 @@ export const helpTopics = [
         title: "Dúvidas frequentes", icon: "?", color: "green",
         description: "Entenda as orientações e os resultados da análise.",
         paragraphs: [
-            "O Simplifica Social oferece uma orientação preliminar sobre os benefícios do catálogo. O resultado não confirma aprovação ou direito a um benefício.",
-            "Os benefícios fictícios aparecem identificados como exemplos. A confirmação de informações e as decisões sobre benefícios reais cabem aos órgãos responsáveis.",
+            "O Simplifica Social compara as informações do seu perfil com os critérios dos benefícios do catálogo e mostra os próximos passos.",
+            "Os benefícios fictícios são identificados pelo nome e nos cartões de resultados.",
         ],
     },
     {
         title: "Como usar o Simplifica", icon: "▶", color: "blue",
         description: "Conheça o assistente e o questionário passo a passo.",
         paragraphs: [
-            "Abra Conversar e descreva uma situação. Você também pode começar pelo questionário de Identidade. Use dados fictícios nesta demonstração.",
+            "Abra Conversar e descreva uma situação. Você também pode começar pelo Simulador de benefícios.",
             "O assistente pode pedir informações complementares. O perfil e os benefícios analisados aparecem junto da conversa. Em Histórico, você pode pesquisar e retomar as conversas disponíveis nesta aba.",
         ],
     },
     {
         title: "Acesso e dados", icon: "⚙", color: "pink",
-        description: "Saiba como funciona o acesso de demonstração.",
+        description: "Saiba como funciona o acesso e o armazenamento de dados.",
         paragraphs: [
-            "Esta versão ainda não possui contas, senhas ou entrada com o Google. Use Entrar na tela de acesso para explorar a demonstração sem criar uma conta.",
+            "Esta versão ainda não possui contas, senhas ou entrada com o Google. Use Entrar na tela de acesso para começar sem criar uma conta.",
             "As mensagens ficam temporariamente na memória do servidor. O navegador guarda somente os identificadores e títulos das conversas nesta aba. As conversas podem expirar ou se perder quando o servidor reinicia.",
             "Em Configurações, você pode apagar as referências locais ao histórico. Isso não apaga as sessões que ainda estão na memória do servidor.",
         ],
     },
     {
         title: "Precisa de mais ajuda?", icon: "↗", color: "purple",
-        description: "Veja os limites do protótipo e como relatar um problema.",
+        description: "Saiba como relatar um problema.",
         paragraphs: [
-            "Este é um projeto acadêmico. Ainda não há um canal de suporte conectado ao site.",
+            "Ainda não há um canal de suporte conectado ao site.",
             "Se encontrar um problema, informe à equipe do projeto a página, o que tentou fazer e a mensagem exibida, sem enviar dados pessoais.",
         ],
     },

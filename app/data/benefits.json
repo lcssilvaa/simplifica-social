@@ -2,7 +2,7 @@
   {
     "codigo": "DEMO_ACOLHIMENTO_SENIOR",
     "nome": "Acolhimento Sênior (fictício)",
-    "descricao": "Exemplo acadêmico de apoio a pessoas idosas. Não é um programa público real.",
+    "descricao": "Exemplo de apoio a pessoas idosas.",
     "abrangencia": "demonstracao",
     "ficticio": true,
     "criterios": [
@@ -11,13 +11,13 @@
       {"campo": "cadunico", "operador": "==", "valor": true, "descricao": "Cadastro Único informado no exemplo", "pergunta": "Você possui Cadastro Único?"}
     ],
     "documentos": [],
-    "proximos_passos": ["Revise as informações desta simulação; este exemplo não recebe inscrições."],
+    "proximos_passos": ["Revise as informações do perfil."],
     "fonte_oficial": null
   },
   {
     "codigo": "DEMO_APOIO_FAMILIAR",
     "nome": "Apoio Familiar (fictício)",
-    "descricao": "Exemplo acadêmico para famílias com filhos. Não corresponde a benefício real.",
+    "descricao": "Exemplo de apoio a famílias com filhos.",
     "abrangencia": "demonstracao",
     "ficticio": true,
     "criterios": [
@@ -25,13 +25,13 @@
       {"campo": "renda_familiar", "operador": "<=", "valor": 1500, "descricao": "renda familiar de até R$ 1.500 no exemplo", "pergunta": "Qual é a renda mensal total da sua família, em reais?"}
     ],
     "documentos": [],
-    "proximos_passos": ["Confira o perfil usado na simulação; não envie documentos pessoais."],
+    "proximos_passos": ["Confira os dados informados no perfil."],
     "fonte_oficial": null
   },
   {
     "codigo": "DEMO_INCLUSAO",
     "nome": "Inclusão Cidadã (fictício)",
-    "descricao": "Exemplo acadêmico de inclusão. Regras inventadas exclusivamente para testes.",
+    "descricao": "Exemplo de apoio à inclusão de pessoas com deficiência.",
     "abrangencia": "demonstracao",
     "ficticio": true,
     "criterios": [
@@ -39,13 +39,13 @@
       {"campo": "renda_individual", "operador": "<=", "valor": 1000, "descricao": "renda individual de até R$ 1.000 no exemplo", "pergunta": "Qual é a sua renda mensal individual, em reais?"}
     ],
     "documentos": [],
-    "proximos_passos": ["Confirme apenas as informações necessárias para a simulação."],
+    "proximos_passos": ["Confirme as informações do perfil."],
     "fonte_oficial": null
   },
   {
   "codigo": "BOLSA_FAMILIA",
   "nome": "Programa Bolsa Família",
-  "descricao": "Programa federal de transferência de renda destinado a famílias em situação de pobreza. Triagem inicial simplificada: não avalia regras de permanência, proteção ou todas as condições de concessão.",
+  "descricao": "Programa federal de transferência de renda destinado a famílias em situação de pobreza.",
   "abrangencia": "federal",
   "ficticio": false,
 

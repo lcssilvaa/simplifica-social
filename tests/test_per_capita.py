@@ -114,7 +114,8 @@ def test_income_then_people_then_cadunico_and_corrections(bolsa_client):
     final = send("Sim")
     assert final["analyses"][0]["status"] == "COMPATIVEL"
     assert final["missing_information"] == []
-    assert "não confirma direito" in final["message"]
+    assert "análise preliminar" not in final["message"]
+    assert "não confirma direito" not in final["message"]
     assert "Fonte oficial:" in final["message"]
     assert "Outras condições a confirmar:" in final["message"]
     assert "benefícios fictícios" not in final["message"]

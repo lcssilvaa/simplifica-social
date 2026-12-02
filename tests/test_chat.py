@@ -44,8 +44,9 @@ def test_conversation_keeps_context_and_answers_pending_question(client):
         if item["codigo"] == "DEMO_ACOLHIMENTO_SENIOR"
     )
     assert senior["status"] == "COMPATIVEL"
-    assert "não confirma direito" in third["message"]
-    assert "fictícios" in third["message"]
+    assert "análise preliminar" not in third["message"]
+    assert "não confirma direito" not in third["message"]
+    assert senior["beneficio"] in third["message"]
     session = client.get(f"/api/sessions/{session_id}").json()
     assert len(session["messages"]) == 6
     assert session["updated_at"] >= session["created_at"]

@@ -163,14 +163,7 @@ class MockLLMProvider:
         analyses: list[BenefitAnalysis],
         questions: list[str],
     ) -> str:
-        if any(not item.ficticio for item in analyses):
-            parts = ["Esta é uma análise preliminar dos critérios cadastrados."]
-            if any(item.ficticio for item in analyses):
-                parts.append(
-                    "O catálogo também contém exemplos fictícios, identificados pelo nome."
-                )
-        else:
-            parts = ["Esta é uma demonstração acadêmica com benefícios fictícios."]
+        parts = []
         if profile.renda_per_capita is not None:
             total = f"{profile.renda_familiar:.2f}".replace(".", ",")
             per_person = f"{profile.renda_per_capita:.2f}".replace(".", ",")
@@ -216,9 +209,8 @@ class MockLLMProvider:
             )
         else:
             parts.append(
-                "Os dados informados não correspondem aos critérios cadastrados. Isso não determina acesso a benefícios reais."
+                "Os dados informados não correspondem aos critérios cadastrados."
             )
-        parts.append("Esta análise não confirma direito a benefício.")
         if questions:
             parts.append(questions[0])
         return " ".join(parts)

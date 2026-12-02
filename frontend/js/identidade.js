@@ -66,7 +66,7 @@ async function showResults() {
     try {
         if (!session) session = await createSession();
         const data = await sendMessage(session.session_id, buildProfileMessage(answers));
-        const saved = rememberSession(session, "Questionário de identidade");
+        const saved = rememberSession(session, "Simulador de benefícios");
         setCurrentSession(session.session_id);
         document.querySelector("#resumoResultado").textContent = data.message;
         renderProfile(document.querySelector("#perfilResultado"), data.profile);

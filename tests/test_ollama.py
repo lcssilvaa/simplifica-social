@@ -30,7 +30,8 @@ def test_ollama_extraction_context_corrections_and_deterministic_response(monkey
         first = send(client, session_id, "Completei sessenta e sete anos e vivo só")
         assert first.status_code == 200
         assert first.json()["profile"]["idade"] == 67
-        assert "não confirma direito" in first.json()["message"]
+        assert "análise preliminar" not in first.json()["message"]
+        assert "não confirma direito" not in first.json()["message"]
         assert first.json()["message"].endswith(first.json()["questions"][0])
         chat.return_value = ChatResponse(message={"role": "assistant", "content": '{"renda_familiar":600}'})
         second = send(client, session_id, "600")

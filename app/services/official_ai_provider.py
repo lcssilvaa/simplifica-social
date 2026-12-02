@@ -1,14 +1,3 @@
-"""Adaptador base para conectar um cliente oficial de IA ao chat.
-
-Este módulo não escolhe fornecedor nem faz chamadas de rede. Ao decidir o serviço,
-crie um ``StructuredCompletion`` usando o SDK oficial escolhido e injete-o em
-``OfficialAIProvider``. O adaptador espera que essa função devolva um objeto JSON
-estruturado com os campos de ``CitizenProfile``.
-
-O restante da aplicação continua usando o contrato ``LLMProvider``. A geração da
-mensagem ao cidadão permanece determinística, como no provedor Ollama atual.
-"""
-
 from typing import Protocol
 
 from app.models.benefit import BenefitAnalysis

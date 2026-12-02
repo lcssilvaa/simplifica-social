@@ -57,5 +57,5 @@ def test_landing_precedes_login_and_connects_existing_flows(client):
     for path in ("/login", "/login?next=conversar", "/login?next=identidade"):
         login = client.get(path)
         assert login.status_code == 200
-        assert "Explorar demonstração" in login.text
+        assert "Acessar sem criar uma conta" in login.text
         assert login.text != landing.text

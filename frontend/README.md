@@ -12,7 +12,7 @@ Na raiz do projeto:
 
 Abra <http://localhost:8000> para ver a landing page. O acesso fica em <http://localhost:8000/login>. Não abra os HTMLs com duplo clique ou por um servidor separado: os módulos JavaScript, as rotas e a API dependem do FastAPI. Depois de editar um HTML, CSS ou JS, atualize o navegador. Se ele continuar mostrando a versão antiga, use `Ctrl+F5`.
 
-O provedor da conversa continua sendo escolhido por `LLM_PROVIDER` na configuração do backend. Para testar sem Ollama, use `LLM_PROVIDER=mock` no `.env`. O mock interpreta frases explícitas; as sugestões da conversa e o resumo do questionário usam esses padrões.
+O provedor da conversa e do questionário é escolhido por `LLM_PROVIDER` na configuração do backend: `mock`, `ollama` ou `groq`. Para Groq, configure também `GROQ_API_KEY`, `GROQ_MODEL` e `GROQ_TIMEOUT_SECONDS` no `.env`; a chave fica somente no servidor. Para testar sem um serviço de IA, use `LLM_PROVIDER=mock`. O mock interpreta frases explícitas; as sugestões da conversa e o resumo do questionário usam esses padrões.
 
 ## Onde editar
 
@@ -49,7 +49,7 @@ O mapa das páginas fica em `app/api/routes/pages.py`. Os recursos são servidos
 
 A antiga pasta `landing_page/` da raiz foi movida para `frontend/landing_page/`. A apresentação usa `base.css`, a Fredoka local, as cores e as preferências de leitura das demais telas. A estrutura ocupa a largura disponível, com texto e fotografia ampliada em colunas no desktop e uma coluna no celular. A fotografia original do Unsplash fica em `landing_page/assets/familia.jpg`, sem depender de uma chamada externa. A navbar tem altura mínima de 88 px, logo de 62 px no desktop e 50 px no celular, links ampliados e botões de pelo menos 52 px. O menu móvel abre até 1100 px, e **Entrar** permanece visível mesmo com o menu fechado. O botão flutuante de conversa tem 68 px no desktop e 64 px no celular.
 
-A seção **Assistente IA** recupera os balões da primeira landing, com uma conversa ilustrativa identificada como demonstração. As três mensagens entram em sequência ao chegar à seção e a animação reinicia ao sair e voltar. A preferência de reduzir movimentos, do site ou do sistema, mostra as mensagens imediatamente. Sem JavaScript, os textos permanecem visíveis. A conversa real continua disponível pelos mesmos links de entrada.
+A seção **Assistente IA** recupera os balões da primeira landing, com uma conversa ilustrativa identificada como exemplo. As três mensagens entram em sequência ao chegar à seção e a animação reinicia ao sair e voltar. A preferência de reduzir movimentos, do site ou do sistema, mostra as mensagens imediatamente. Sem JavaScript, os textos permanecem visíveis. A conversa real continua disponível pelos mesmos links de entrada.
 
 A seção **Benefícios sociais** é estática: nomes, descrições, fotos e links ficam em `landing_page/index.html`, sem consultas à API. O carrossel mostra dois cards no desktop e um até 900 px, com transição lateral, setas, indicadores, navegação por teclado e deslize pelo toque. A mudança é manual; os cards fora da página atual não recebem foco. A apresentação contém o Bolsa Família e os três exemplos acadêmicos já usados no projeto, preservando a identificação de fictícios. Sem JavaScript, a faixa continua acessível por rolagem horizontal. Para atualizar essa apresentação, edite o HTML; ela não sincroniza automaticamente com o catálogo do assistente.
 

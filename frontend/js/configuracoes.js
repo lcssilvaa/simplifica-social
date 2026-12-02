@@ -35,7 +35,7 @@ document.querySelector("#reset-preferences").addEventListener("click", () => {
 });
 document.querySelector("#test-voice").addEventListener("click", () => {
     const started = readAloud("Olá! Eu sou o Assistente Simplifica. Você pode ouvir as orientações e acompanhar a leitura no seu ritmo.", { preview: true });
-    status.textContent = started ? "Teste de voz iniciado. Use Parar leitura para interromper."
+    status.textContent = started ? "Amostra de voz iniciada. Use Parar leitura para interromper."
         : "O navegador não conseguiu iniciar a voz. Você pode continuar lendo os textos.";
 });
 document.querySelector("#stop-voice").addEventListener("click", () => {

@@ -91,6 +91,25 @@ OLLAMA_TIMEOUT_SECONDS=120
 
 Não é necessário executar `ollama run`. Para acessar a API pela rede, o Ollama pode continuar no `localhost` do computador que executa a API. O endpoint `/health` verifica apenas a API, sem verificar o modelo.
 
+## Usar Groq
+
+Preencha a chave no `.env` da raiz e reinicie a API:
+
+```dotenv
+LLM_PROVIDER=groq
+GROQ_API_KEY=sua_chave_aqui
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_TIMEOUT_SECONDS=30
+```
+
+O SDK já está listado em `requirements.txt`; se necessário, atualize o ambiente:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Use o mesmo comando de execução e abra `/conversar` ou `/identidade`. O Groq interpreta os dados dos dois fluxos; os benefícios continuam sendo avaliados pelo motor de regras. Não execute `app/services/groq.py` separadamente. Para voltar ao modo sem IA, use `LLM_PROVIDER=mock`.
+
 ## Testes e dependências
 
 ```powershell

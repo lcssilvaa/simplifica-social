@@ -53,10 +53,7 @@ if (sidebar && header) {
     footer.className = "sidebar-foot";
     const tagline = document.createElement("small");
     tagline.textContent = site.tagline;
-    const demo = document.createElement("span");
-    demo.className = "demo-badge";
-    demo.textContent = "Demonstração";
-    footer.append(document.createTextNode(site.name), tagline, demo);
+    footer.append(document.createTextNode(site.name), tagline);
     sidebar.replaceChildren(brand, nav, footer);
 
     const toggle = document.createElement("button");

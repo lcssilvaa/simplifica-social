@@ -16,6 +16,7 @@ from app.repositories.session_repository import InMemorySessionRepository
 from app.services.benefit_service import BenefitService
 from app.services.chat_service import ChatService
 from app.services.eligibility_service import EligibilityService
+from app.services.groq import GroqLLMProvider
 from app.services.llm_service import LLMProvider, LLMService, MockLLMProvider
 from app.services.ollama_provider import OllamaLLMProvider
 
@@ -36,15 +37,20 @@ def create_app(
         application.state.benefit_service = benefit_service
         selected_provider = provider
         if selected_provider is None:
-            selected_provider = (
-                OllamaLLMProvider(
+            if settings.llm_provider == "groq":
+                selected_provider = GroqLLMProvider(
+                    api_key=settings.groq_api_key.get_secret_value(),
+                    model=settings.groq_model,
+                    timeout=settings.groq_timeout_seconds,
+                )
+            elif settings.llm_provider == "ollama":
+                selected_provider = OllamaLLMProvider(
                     host=settings.ollama_host,
                     model=settings.ollama_model,
                     timeout=settings.ollama_timeout_seconds,
                 )
-                if settings.llm_provider == "ollama"
-                else MockLLMProvider()
-            )
+            else:
+                selected_provider = MockLLMProvider()
         application.state.chat_service = ChatService(
             repository,
             benefit_service,
@@ -70,7 +76,7 @@ def create_app(
         title=settings.app_name,
         version="0.1.0",
         lifespan=lifespan,
-        description="MVP acadêmico com análise preliminar e exemplos fictícios identificados. Nenhuma análise confirma direito a benefício.",
+        description="Assistente para consultar benefícios sociais, comparar os critérios do catálogo e orientar os próximos passos.",
     )
 
     @application.exception_handler(DomainError)

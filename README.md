@@ -2,7 +2,7 @@
 
 Guia rápido: [principais comandos de execução, acesso pela mesma rede, testes e Docker](COMANDOS.md).
 
-Back-end acadêmico que ajuda cidadãos a descrever sua situação e descobrir possíveis benefícios relacionados, sem precisar conhecer previamente seus nomes. O catálogo contém três exemplos fictícios e uma triagem inicial simplificada do Bolsa Família, com fonte oficial. A conversa pode interpretar mensagens com um modelo local pelo Ollama (`OllamaLLMProvider`) ou com o extrator de padrões (`MockLLMProvider`).
+Back-end acadêmico que ajuda cidadãos a descrever sua situação e descobrir possíveis benefícios relacionados, sem precisar conhecer previamente seus nomes. O catálogo contém três exemplos fictícios e uma triagem inicial simplificada do Bolsa Família, com fonte oficial. A conversa pode interpretar mensagens pelo Groq (`GroqLLMProvider`), com um modelo local pelo Ollama (`OllamaLLMProvider`) ou com o extrator de padrões (`MockLLMProvider`).
 
 O resultado é uma comparação com critérios cadastrados. Mesmo `COMPATIVEL` **não confirma direito a benefício**. A triagem do Bolsa Família verifica renda por pessoa e inscrição no Cadastro Único; outras condições e a seleção precisam ser confirmadas oficialmente. Ela não decide permanência no programa nem aplica a Regra de Proteção.
 
@@ -17,6 +17,7 @@ flowchart TD
     Chat --> LLM[LLMService / LLMProvider]
     LLM --> Mock[MockLLMProvider]
     LLM --> Ollama[OllamaLLMProvider / modelo local]
+    LLM --> Groq[GroqLLMProvider / API Groq]
     Chat --> Rules[EligibilityService / regras determinísticas]
     Chat --> Benefits[BenefitService]
     Benefits --> Repo[BenefitRepository / JSON]
@@ -173,6 +174,25 @@ inválido retorna `400`. Nessas falhas, a sessão é preservada. `/health` verif
 sem verificar a disponibilidade do modelo. Para usar o extrator sem modelo, defina
 `LLM_PROVIDER=mock` e reinicie a API. Sem configuração, o padrão também é `mock`.
 
+## Usar Groq
+
+O provedor em `app/services/groq.py` implementa o mesmo contrato de extração dos outros provedores. Configure o `.env` e reinicie a API:
+
+```dotenv
+LLM_PROVIDER=groq
+GROQ_API_KEY=sua_chave_aqui
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_TIMEOUT_SECONDS=30
+```
+
+A dependência `groq` está em `requirements.txt`. A chave fica somente no backend, no `.env` ignorado pelo Git. O módulo não faz chamadas de rede ao ser importado e não deve ser executado como um script separado.
+
+Chat e Simulador de benefícios já enviam mensagens a `/api/chat`; ambos passam automaticamente a usar o provedor selecionado. O Groq recebe a mensagem atual, o perfil acumulado e a pergunta pendente para extrair atualizações do perfil. A chamada é assíncrona, sem streaming, com [saída estruturada estrita](https://console.groq.com/docs/structured-outputs). Campos desconhecidos retornam `null` e não apagam informações anteriores. Ao trocar `GROQ_MODEL`, escolha um modelo que aceite esse modo.
+
+O backend valida o JSON antes de atualizar a sessão. O cálculo de renda por pessoa, os status dos benefícios, os próximos passos e o texto final seguem o motor e o catálogo existentes. Normalmente há uma chamada ao Groq por mensagem; a resposta ao cidadão não faz uma segunda chamada de geração livre. Se a API indicar falha na geração estruturada ou falta de suporte ao formato, a extração é repetida uma única vez em modo JSON, com o schema no prompt e a mesma validação local. O timeout cobre as duas tentativas. Erros de autenticação, modelo ausente e outros parâmetros inválidos não acionam essa repetição.
+
+Falhas de autenticação, limite de uso, conexão, timeout e respostas incompletas retornam `503` sem alterar a sessão. Dados inválidos retornam `400`. Rejeições do Groq distinguem modelo ausente (`404`), solicitação recusada (`400`) e dados não processados (`422`). O terminal registra somente o status e metadados conhecidos da rejeição, sem mensagens do cidadão, respostas geradas ou chaves. O cliente é fechado ao terminar cada extração. O Compose também recebe as variáveis do Groq; com esse provedor não é necessário executar Ollama. `/health` verifica somente a API, sem fazer uma chamada ao Groq.
+
 ## Docker
 
 Inicie o Docker Desktop com o mecanismo de contêineres Linux ativo e execute:
@@ -198,15 +218,18 @@ Não há volumes de sessões: parar/recriar o processo perde o estado. Alteraç�
 
 ## Configuração
 
-O arquivo `.env` é lido da raiz do projeto; variáveis do ambiente têm precedência. Não existem chaves de fornecedor nesta etapa.
+O arquivo `.env` é lido da raiz do projeto; variáveis do ambiente têm precedência. `GROQ_API_KEY` é obrigatória somente ao selecionar Groq e não deve ser colocada no frontend nem versionada.
 
 | Variável | Padrão | Finalidade |
 | --- | --- | --- |
 | `APP_NAME` | `Simplifica Social` | Título da API |
-| `LLM_PROVIDER` | `mock` | `mock` ou `ollama`; `.env.example` seleciona `ollama` |
+| `LLM_PROVIDER` | `mock` | `mock`, `ollama` ou `groq`; `.env.example` seleciona `ollama` |
 | `OLLAMA_HOST` | `http://localhost:11434` | Endereço do servidor Ollama na execução local |
 | `OLLAMA_MODEL` | `qwen3:4b` | Modelo instalado no Ollama |
 | `OLLAMA_TIMEOUT_SECONDS` | `120` | Tempo máximo de extração |
+| `GROQ_API_KEY` | — | Chave privada da API Groq, obrigatória para `LLM_PROVIDER=groq` |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Modelo Groq com suporte a saída estruturada estrita |
+| `GROQ_TIMEOUT_SECONDS` | `30` | Tempo máximo de extração pelo Groq |
 | `SESSION_TTL_SECONDS` | `3600` | Expiração por inatividade |
 | `MAX_SESSIONS` | `1000` | Limite de sessões simultâneas |
 | `MAX_MESSAGES_PER_SESSION` | `100` | Máximo de mensagens guardadas por sessão, incluindo respostas |
@@ -249,7 +272,7 @@ Copie o `session_id` retornado e use em `POST /api/chat`:
 A resposta contém `profile.idade = 67`, `profile.quantidade_pessoas_familia = 1`, o exemplo Acolhimento Sênior como `POSSIVEL` e uma pergunta sobre renda familiar. Continue na mesma sessão:
 
 1. Envie `"R$ 1.800,50"`: o perfil recebe a renda e a próxima pergunta é sobre Cadastro Único.
-2. Envie `"Sim"`: o exemplo Sênior fica `COMPATIVEL`, acompanhado de aviso de que isso não confirma direito a benefício.
+2. Envie `"Sim"`: o exemplo Sênior fica `COMPATIVEL`, acompanhado dos critérios identificados e dos próximos passos.
 3. Envie `"Corrigindo, tenho 60 anos"`: a idade é atualizada e o exemplo Sênior fica `INCOMPATIVEL`.
 
 As análises incluem critérios atendidos, não atendidos, pendentes, perguntas e próximos passos. `possible_benefits` contém apenas `COMPATIVEL` e `POSSIVEL`; `analyses` contém todos os resultados, inclusive incompatíveis e insuficientes. `missing_information` e `questions` são deduplicados por campo, considerando exemplos ainda não incompatíveis. Exemplos com critérios já atendidos recebem prioridade. A mensagem faz **uma pergunta por vez**; `pending_field` identifica essa pergunta.
@@ -351,7 +374,7 @@ Na primeira entrega, `pip check` e `docker compose config --quiet` foram aprovad
 - O catálogo carrega uma vez na inicialização. Sessões pertencem à instância da aplicação e têm um bloqueio por conversa para serializar mensagens concorrentes. Um repositório persistente deverá implementar a mesma garantia transacional.
 - O TTL é renovado após uma mensagem processada com sucesso. Ler uma sessão não renova sua validade. Sessões expiradas ficam inacessíveis e são removidas no acesso ou pela limpeza periódica (intervalo de até 60 segundos, respeitando transações em andamento).
 - O histórico é limitado; remover mensagens antigas não apaga o perfil acumulado. A quantidade de sessões também é limitada.
-- CPF, nomes completos, anexos e documentos pessoais não fazem parte do modelo nem das perguntas. Com Ollama, a mensagem e o perfil são enviados ao servidor configurado. A configuração proposta usa servidor e modelo locais; um servidor remoto ou modelo cloud muda esse destino. Evite digitar dados pessoais reais durante os testes.
+- CPF, nomes completos, anexos e documentos pessoais não fazem parte do modelo nem das perguntas. Com Ollama, a mensagem e o perfil são enviados ao servidor configurado. Com Groq, a mensagem atual e o perfil acumulado são enviados à API externa do Groq, incluindo respostas sobre renda e deficiência quando informadas. Evite digitar dados pessoais reais durante os testes.
 - O histórico contém o texto digitado, inclusive dados que o usuário inclua espontaneamente. O MVP não faz anonimização automática. O código não registra conteúdo de mensagens/perfis em logs; os comandos de execução desativam logs de acesso para evitar registrar IDs de sessão nas URLs.
 - Não há autenticação nesta entrega. O ID da sessão não equivale a uma autorização. A consulta de sessões é uma ferramenta de desenvolvimento, desativável por configuração; o MVP deve permanecer local até receber autenticação, controle de acesso e proteção operacional.
 - O perfil recebe rendas como números finitos. A decisão sobre renda por pessoa compara o total com o limite multiplicado pelo tamanho da família usando `Decimal`, sem arredondar antes de decidir. O quociente exposto no JSON é um número; o texto mostra uma aproximação. A composição legal da renda e suas eventuais exclusões ainda exigem confirmação oficial.
